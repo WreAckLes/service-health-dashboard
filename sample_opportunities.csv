@@ -1,0 +1,3 @@
+source_id,title,organization,kind,location,work_mode,description,required_skills,source_name,source_url,closes_at,is_demo
+demo-ba-001,Graduate Business Analyst,Sample Employer,Graduate programme,Johannesburg,Hybrid,Illustrative role for local testing.,Business analysis|SQL|Communication|Excel,Local demo fixture,https://example.org/opportunities/demo-ba-001,2027-01-30T23:59:00+02:00,true
+demo-data-002,Data Analytics Internship,Sample Employer,Internship,Remote,Remote,Illustrative role for local testing.,Python|SQL|Excel|Data visualisation,Local demo fixture,https://example.org/opportunities/demo-data-002,2027-02-15T23:59:00+02:00,true

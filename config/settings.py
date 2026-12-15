@@ -5,6 +5,15 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY', 'local-development-key')
 DEBUG = os.environ.get('DJANGO_DEBUG', 'True').lower() == 'true'
 ALLOWED_HOSTS = ['localhost', '127.0.0.1'] if DEBUG else os.environ.get('DJANGO_ALLOWED_HOSTS', '').split(',')
+CORS_ALLOWED_ORIGINS = [
+    origin.strip()
+    for origin in os.environ.get(
+        'DASHBOARD_CORS_ORIGINS',
+        'http://localhost:5173,http://localhost:5174,http://localhost:5175,'
+        'http://127.0.0.1:5173,http://127.0.0.1:5174,http://127.0.0.1:5175',
+    ).split(',')
+    if origin.strip()
+]
 INSTALLED_APPS = [
     'django.contrib.admin',
     'django.contrib.auth',
@@ -15,6 +24,7 @@ INSTALLED_APPS = [
     'metrics',
 ]
 MIDDLEWARE = [
+    'metrics.cors.ReadOnlyApiCorsMiddleware',
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
