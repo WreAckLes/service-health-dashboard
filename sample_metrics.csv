@@ -1,0 +1,3 @@
+service,recorded_at,request_count,error_count,latency_ms
+api-gateway,2026-12-15T10:00:00+00:00,1250,8,142
+search,2026-12-15T10:00:00+00:00,430,31,612
