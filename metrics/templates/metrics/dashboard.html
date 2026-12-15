@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#101925">
+  <link rel="icon" type="image/svg+xml" href="/static/metrics/favicon.svg">
   <title>Pulse — Service Health</title>
   <style>
     :root{font-family:Inter,ui-sans-serif,system-ui,sans-serif;color:#e8edf4;background:#101925;font-synthesis:none;text-rendering:optimizeLegibility}*{box-sizing:border-box}body{margin:0;min-width:320px}.shell{max-width:1180px;margin:auto;padding:36px 36px 60px}.top{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #263241;padding-bottom:22px}.brand{font-size:15px;font-weight:700;letter-spacing:-.3px}.brand span{color:#7fe0b0}.live{font-size:10px;color:#99a8b8}.live i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#79d6a5;margin-right:7px}.intro{padding:42px 0 25px}.eyebrow{font-size:9px;letter-spacing:1.4px;color:#8090a1;font-weight:700}.intro h1{font-size:28px;letter-spacing:-1px;margin:9px 0}.intro p{font-size:12px;color:#8f9eae;margin:0}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.stat,.panel{background:#151f2c;border:1px solid #283545;border-radius:9px}.stat{padding:16px}.stat span{font-size:10px;color:#91a0b0}.stat strong{display:block;font-size:23px;margin-top:8px}.stat small{font-size:9px;color:#758799}.panel{margin-top:17px;padding:19px}.panel-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}.panel h2{font-size:13px;margin:0}.panel-head span{font-size:9px;color:#8191a1}table{width:100%;border-collapse:collapse;text-align:left}th{font-size:9px;letter-spacing:.5px;color:#7f91a2;font-weight:600;padding:11px 9px;border-bottom:1px solid #2a3746}td{font-size:10px;color:#c5cfda;padding:13px 9px;border-bottom:1px solid #232f3d}tbody tr:last-child td{border-bottom:0}.badge{display:inline-flex;align-items:center;gap:6px;border-radius:20px;padding:5px 8px;font-size:9px}.badge:before{content:'';height:5px;width:5px;border-radius:50%;background:currentColor}.healthy{color:#87d9a8;background:#183326}.degraded{color:#f0bb70;background:#3a2c1a}.empty{padding:34px;text-align:center;color:#97a6b5;font-size:11px}.notice{font-size:9px;color:#718293;padding-top:14px}.refresh{border:1px solid #354354;background:#1a2634;color:#d4deea;border-radius:5px;padding:7px 10px;font-size:9px;cursor:pointer}@media(max-width:650px){.shell{padding:24px 16px}.stats{grid-template-columns:1fr}.stat{padding:13px}.panel{overflow-x:auto;padding:12px}table{min-width:560px}.intro{padding-top:32px}}
@@ -11,11 +12,12 @@
 </head>
 <body>
   <main class="shell">
-    <header class="top"><div class="brand"><span>◉</span> pulse / reliability</div><div class="live"><i></i>INGESTION API ONLINE</div></header>
-    <section class="intro"><div class="eyebrow">OPERATIONS / SERVICE OVERVIEW</div><h1>Service health</h1><p>A clear view of recent traffic, errors, and latency across your services.</p></section>
-    <section class="stats" aria-label="Service summary"><article class="stat"><span>Services reporting</span><strong id="service-count">—</strong><small>Based on latest ingested samples</small></article><article class="stat"><span>Latest requests</span><strong id="request-count">—</strong><small>Across the latest service samples</small></article><article class="stat"><span>Degraded services</span><strong id="degraded-count">—</strong><small>5%+ errors or 500ms+ latency</small></article></section>
+    <header class="top"><div class="brand"><span>◉</span> pulse / reliability</div><div class="live" id="api-status"><i></i>CHECKING FEEDS…</div></header>
+    <section class="intro"><div class="eyebrow">OPERATIONS / SERVICE OVERVIEW</div><h1>Service health</h1><p>Monitor application traffic and the freshness of the career opportunity feed.</p></section>
+    <section class="stats" aria-label="Service summary"><article class="stat"><span>Services reporting</span><strong id="service-count">—</strong><small>Based on latest ingested samples</small></article><article class="stat"><span>Latest requests</span><strong id="request-count">—</strong><small>Across the latest service samples</small></article><article class="stat"><span>Degraded services</span><strong id="degraded-count">—</strong><small>5%+ errors or 500ms+ latency</small></article><article class="stat"><span>Opportunities</span><strong id="opportunity-count">—</strong><small>Records in the public feed</small></article><article class="stat"><span>Opportunity feed</span><strong id="feed-status">—</strong><small id="feed-updated">Waiting for feed status</small></article></section>
     <section class="panel"><div class="panel-head"><h2>Latest service samples</h2><button class="refresh" id="refresh">Refresh data ↻</button></div><div id="content"><div class="empty">Loading service metrics…</div></div></section>
-    <p class="notice">Metrics are imported from CSV. Sample values are illustrative; status thresholds are initial defaults.</p>
+    <section class="panel"><div class="panel-head"><h2>Recent opportunity imports</h2><span id="import-summary">Loading run history…</span></div><div id="ingestion-content"><div class="empty">Loading imports…</div></div></section>
+    <p class="notice">Metrics are imported from CSV. Sample values are illustrative; status thresholds are initial defaults. The demo feed uses clearly labeled sample opportunities.</p>
   </main>
   <script>
     const number = new Intl.NumberFormat();
@@ -39,11 +41,48 @@
         target.innerHTML = `<div class="empty">Could not load metrics: ${escapeHtml(error.message)}. Try refreshing.</div>`;
       }
     }
+    async function loadFeedHealth() {
+      const response = await fetch('/api/feed-health/');
+      if (!response.ok) throw new Error(`Feed health request failed (${response.status})`);
+      const data = await response.json();
+      document.getElementById('opportunity-count').textContent = number.format(data.opportunity_count);
+      document.getElementById('feed-status').textContent = data.status;
+      document.getElementById('feed-updated').textContent = data.latest_success_at
+        ? `Last success ${new Date(data.latest_success_at).toLocaleString()}`
+        : 'No successful import yet';
+      document.getElementById('api-status').lastChild.textContent = ` ${data.status.toUpperCase()} FEED`;
+    }
+    async function loadIngestions() {
+      const target = document.getElementById('ingestion-content');
+      try {
+        const response = await fetch('/api/ingestions/');
+        if (!response.ok) throw new Error(`Import history request failed (${response.status})`);
+        const data = await response.json();
+        document.getElementById('import-summary').textContent = `${data.count} recent run(s)`;
+        if (!data.results.length) {
+          target.innerHTML = '<div class="empty">No opportunity imports yet. Run the sample importer to get started.</div>';
+          return;
+        }
+        const rows = data.results.map((run) => `<tr><td>${escapeHtml(run.source)}</td><td><span class="badge ${run.status === 'succeeded' ? 'healthy' : run.status === 'failed' ? 'degraded' : ''}">${escapeHtml(run.status)}</span></td><td>${number.format(run.records_read)}</td><td>${number.format(run.records_created)}</td><td>${number.format(run.records_updated)}</td><td>${new Date(run.started_at).toLocaleString()}</td><td>${escapeHtml(run.error_message || '—')}</td></tr>`).join('');
+        target.innerHTML = `<table><thead><tr><th>SOURCE</th><th>STATUS</th><th>READ</th><th>NEW</th><th>UPDATED</th><th>STARTED</th><th>ERROR</th></tr></thead><tbody>${rows}</tbody></table>`;
+      } catch (error) {
+        document.getElementById('import-summary').textContent = 'Unavailable';
+        target.innerHTML = `<div class="empty">Could not load import history: ${escapeHtml(error.message)}</div>`;
+      }
+    }
     function escapeHtml(value) {
       return String(value).replace(/[&<>"']/g, (character) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[character]));
     }
-    document.getElementById('refresh').addEventListener('click', loadMetrics);
-    loadMetrics();
+    async function refreshDashboard() {
+      const results = await Promise.allSettled([loadMetrics(), loadFeedHealth(), loadIngestions()]);
+      if (results[1].status === 'rejected') {
+        document.getElementById('feed-status').textContent = 'unavailable';
+        document.getElementById('feed-updated').textContent = results[1].reason.message;
+        document.getElementById('api-status').lastChild.textContent = ' FEED UNAVAILABLE';
+      }
+    }
+    document.getElementById('refresh').addEventListener('click', refreshDashboard);
+    refreshDashboard();
   </script>
 </body>
 </html>
