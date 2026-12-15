@@ -2,7 +2,12 @@ from django.test import TestCase
 from .models import ServiceMetric
 
 
-class HealthEndpointTests(TestCase):
+class DashboardTests(TestCase):
+    def test_dashboard_renders(self):
+        response = self.client.get('/')
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Service health')
+
     def test_health_endpoint_returns_ok(self):
         response = self.client.get('/health/')
         self.assertEqual(response.status_code, 200)
