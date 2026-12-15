@@ -16,7 +16,7 @@ python manage.py migrate
 python manage.py runserver
 ```
 
-Open `/health/` for the process check and `/api/metrics/` for the latest ingested records.
+Open `/` for the dashboard, `/health/` for the process check, and `/api/metrics/` for the latest ingested records.
 
 ## Import sample metrics
 ```sh
