@@ -1,6 +1,18 @@
 # Service Health Dashboard
 
-A Django-based service reliability dashboard foundation. It accepts timestamped service metrics from CSV, stores them, and exposes a JSON endpoint with a simple derived health classification.
+**Mission:** help developers and service operators recognise service degradation early and understand what is happening.
+
+**Purpose:** turn service metrics such as request volume, errors, and latency into a readable operational view. The longer-term aim is to support better troubleshooting and more informed reliability decisions.
+
+## Who it is for
+
+- Developers maintaining web services and APIs.
+- Small teams that need a lightweight operational overview.
+- Learners exploring backend development, metrics ingestion, and service monitoring.
+
+## Problem it addresses
+
+Raw metrics are difficult to act on when they are scattered or lack context. A dashboard can make unusual error rates and slow response times easier to spot, while preserving enough detail to investigate.
 
 ## Current implementation
 
@@ -12,7 +24,19 @@ A Django-based service reliability dashboard foundation. It accepts timestamped 
 - Process health endpoint at `/health/`.
 - Latest 100 metric records at `/api/metrics/`.
 
-The API derives a record status of `degraded` when its error rate is at least 5% or its latency is at least 500 ms; otherwise it returns `healthy`. These are demonstration thresholds, not configurable service-level objectives. The health endpoint currently checks that the Django process can respond; it does not perform a database or dependency readiness check.
+A record is classified as `degraded` when its error rate is at least 5% or its latency is at least 500 ms; otherwise it is classified as `healthy`. These are demonstration thresholds, not configurable service-level objectives. The health endpoint checks whether the Django process responds; it does not verify database or dependency readiness.
+
+**Data notice:** included CSV values are sample data, not live monitoring telemetry.
+
+## Delivery roadmap
+
+| Stage | Intended outcome | Completion evidence |
+| --- | --- | --- |
+| 1. Operational foundations | Make ingestion and metric interpretation dependable. | Validation tests, documented metric definitions, and configurable thresholds. |
+| 2. Historical visibility | Help users understand trends over time. | Time-range filters, service comparisons, and historical charts. |
+| 3. Reliable health checks | Distinguish process health from application readiness. | Separate liveness/readiness checks and dependency verification. |
+| 4. Automated collection | Reduce dependence on manual CSV imports. | Authenticated ingestion endpoint or supported metrics integration. |
+| 5. Alerting and release hardening | Notify teams when a service needs attention. | Configurable alert rules, incident history, security review, and deployment guide. |
 
 ## Run locally
 
@@ -49,8 +73,8 @@ GitHub Actions runs Django's system check and test suite on pushes and pull requ
 
 ## Configuration
 
-For non-local deployment, set a strong `DJANGO_SECRET_KEY`, set `DJANGO_DEBUG=False`, and provide `DJANGO_ALLOWED_HOSTS`. The current settings use SQLite; PostgreSQL deployment configuration, production hardening, authentication, and monitoring integrations remain future work.
+For non-local deployment, set a strong `DJANGO_SECRET_KEY`, set `DJANGO_DEBUG=False`, and provide `DJANGO_ALLOWED_HOSTS`. The current settings use SQLite; PostgreSQL deployment configuration, authentication, production hardening, and monitoring integrations remain future work.
 
 ## Project status
 
-**Working local MVP / active development.** The included CSV values are sample data, not live monitoring telemetry.
+**Working local MVP / active development.** It is a foundation for service visibility, not yet a real-time monitoring or alerting platform.
