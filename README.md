@@ -1,7 +1,7 @@
 ![SERVICE HEALTH DASHBOARD](https://capsule-render.vercel.app/api?type=waving&height=190&color=0%3A0f172a%2C100%3A0891b2&text=SERVICE%20HEALTH%20DASHBOARD&fontColor=ffffff&fontSize=34&fontAlignY=36&desc=Operational%20visibility%20for%20web%20services&descAlignY=58&descSize=15)
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Project-Open%2520Source%2520Portfolio-blueviolet?style=for-the-badge" alt="Project" />
+  <img src="https://img.shields.io/badge/Project-Portfolio%2520Project-blueviolet?style=for-the-badge" alt="Project" />
   <img src="https://img.shields.io/github/last-commit/WreAckLes/service-health-dashboard?style=for-the-badge&color=0ea5e9" alt="Last commit" />
   <img src="https://img.shields.io/github/actions/workflow/status/WreAckLes/service-health-dashboard/ci.yml?branch=main&style=for-the-badge&label=CI" alt="CI status" />
 </p>
