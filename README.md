@@ -20,13 +20,24 @@ Raw metrics are difficult to act on when they are scattered or lack context. A d
 - SQLite for local development.
 - CSV ingestion through a Django management command.
 - Unique service/timestamp constraint to avoid duplicate metric records.
-- Dashboard page at `/`.
-- Process health endpoint at `/health/`.
-- Latest 100 metric records at `/api/metrics/`.
+- Dashboard page at /.
+- Process health endpoint at /health/.
+- Latest 100 metric records at /api/metrics/.
 
-A record is classified as `degraded` when its error rate is at least 5% or its latency is at least 500 ms; otherwise it is classified as `healthy`. These are demonstration thresholds, not configurable service-level objectives. The health endpoint checks whether the Django process responds; it does not verify database or dependency readiness.
+A record is classified as degraded when its error rate is at least 5% or its latency is at least 500 ms; otherwise it is classified as healthy. These are demonstration thresholds, not configurable service-level objectives. The health endpoint checks whether the Django process responds; it does not verify database or dependency readiness.
 
 **Data notice:** included CSV values are sample data, not live monitoring telemetry.
+
+## Project structure
+
+- config/ — Django settings, URL routing, and WSGI entry point.
+- metrics/models.py — persisted service metric model.
+- metrics/views.py — dashboard, process health, and metrics JSON endpoints.
+- metrics/management/commands/ingest_metrics.py — validated CSV import/upsert command.
+- metrics/templates/metrics/dashboard.html — dashboard page.
+- metrics/tests.py — automated application tests.
+- sample_metrics.csv — illustrative import data.
+- .github/workflows/ci.yml — Django checks and tests.
 
 ## Delivery roadmap
 
@@ -48,7 +59,7 @@ python manage.py migrate
 python manage.py runserver
 ```
 
-Open `http://127.0.0.1:8000/`.
+Open http://127.0.0.1:8000/.
 
 ## Import sample metrics
 
@@ -58,7 +69,7 @@ python manage.py ingest_metrics sample_metrics.csv
 
 Required CSV columns:
 
-`service,recorded_at,request_count,error_count,latency_ms`
+service,recorded_at,request_count,error_count,latency_ms
 
 Timestamps must include a timezone. Counts and latency must be non-negative, and error count cannot exceed request count. Re-importing a service/timestamp updates the existing record.
 
@@ -73,7 +84,15 @@ GitHub Actions runs Django's system check and test suite on pushes and pull requ
 
 ## Configuration
 
-For non-local deployment, set a strong `DJANGO_SECRET_KEY`, set `DJANGO_DEBUG=False`, and provide `DJANGO_ALLOWED_HOSTS`. The current settings use SQLite; PostgreSQL deployment configuration, authentication, production hardening, and monitoring integrations remain future work.
+For non-local deployment, set a strong DJANGO_SECRET_KEY, set DJANGO_DEBUG=False, and provide DJANGO_ALLOWED_HOSTS. The current settings use SQLite; PostgreSQL deployment configuration, authentication, production hardening, and monitoring integrations remain future work.
+
+## Contributing
+
+Open an issue with the affected endpoint, metric, import case, or dashboard behaviour. Include sample input and expected results where possible. Changes to metric classification, health semantics, or ingestion validation must include tests and documentation. Never commit real secrets or private monitoring data.
+
+## Licence
+
+No licence file is currently present. All rights remain with the respective rights holders; do not assume permission to reuse or redistribute this project until a licence is added.
 
 ## Project status
 
